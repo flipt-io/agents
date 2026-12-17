@@ -21,7 +21,6 @@ test('issue-health action declares the expected inputs and config env vars', () 
   }
 
   for (const envName of [
-    'ISSUE_HEALTH_AGENT_DIR',
     'ISSUE_HEALTH_TARGET_DIR',
     'ISSUE_HEALTH_LOCAL_CONFIG_DIR',
     'ISSUE_HEALTH_OVERRIDE_MODE',
