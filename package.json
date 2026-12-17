@@ -15,13 +15,13 @@
   },
   "dependencies": {
     "@flue/runtime": "2.3.1",
-    "hono": "^4.13.19",
-    "valibot": "^1.4.1"
+    "hono": "^4.13.23",
+    "valibot": "^1.5.0"
   },
   "devDependencies": {
     "@flue/cli": "2.3.1",
     "@flue/vite": "2.3.1",
-    "@types/node": "^25.9.1",
-    "vite": "^8.3.8"
+    "@types/node": "^25.9.12",
+    "vite": "^8.4.0"
   }
 }
