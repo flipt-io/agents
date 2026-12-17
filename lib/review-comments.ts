@@ -17,9 +17,10 @@ export type ReviewResult = {
 };
 
 export type ExistingReviewTarget = { kind: 'issue-comment' | 'review'; id: number };
+type Author = { user?: { type?: string } | null; author_association?: string };
 export type ExistingDiscussion = {
-  issueComments: Array<{ id?: number; body?: string | null; created_at?: string | null; updated_at?: string | null }>;
-  reviews: Array<{ id?: number; body?: string | null; submitted_at?: string | null; updated_at?: string | null }>;
+  issueComments: Array<Author & { id?: number; body?: string | null; created_at?: string | null; updated_at?: string | null }>;
+  reviews: Array<Author & { id?: number; body?: string | null; submitted_at?: string | null; updated_at?: string | null }>;
 };
 
 const VERDICT_LABEL: Record<ReviewResult['verdict'], string> = {
@@ -32,6 +33,12 @@ function isBotReviewBody(body: string | null | undefined): boolean {
   return Boolean(body && (body.includes(REVIEW_MARKER) || body.includes(REVIEW_FOOTER)));
 }
 
+// Anyone can paste the marker into a comment. Only update one written by a bot
+// or a repo member, or the review lands in a comment its author can edit.
+function isTrustedAuthor(item: Author): boolean {
+  return item.user?.type === 'Bot' || ['OWNER', 'MEMBER', 'COLLABORATOR'].includes(item.author_association ?? '');
+}
+
 function timestampMillis(value: string | null | undefined): number {
   if (!value) return 0;
   const millis = Date.parse(value);
@@ -42,7 +49,7 @@ export function findExistingReviewTarget(discussion: ExistingDiscussion): Existi
   const candidates: Array<ExistingReviewTarget & { timestamp: number }> = [];
 
   for (const comment of discussion.issueComments) {
-    if (typeof comment.id === 'number' && isBotReviewBody(comment.body)) {
+    if (typeof comment.id === 'number' && isBotReviewBody(comment.body) && isTrustedAuthor(comment)) {
       candidates.push({
         kind: 'issue-comment',
         id: comment.id,
@@ -52,7 +59,7 @@ export function findExistingReviewTarget(discussion: ExistingDiscussion): Existi
   }
 
   for (const review of discussion.reviews) {
-    if (typeof review.id === 'number' && isBotReviewBody(review.body)) {
+    if (typeof review.id === 'number' && isBotReviewBody(review.body) && isTrustedAuthor(review)) {
       candidates.push({
         kind: 'review',
         id: review.id,

@@ -16,6 +16,7 @@ test('findExistingReviewTarget selects the newest bot-authored review or PR comm
         id: 12,
         body: 'older bot comment\n<!-- flipt-pr-review-agent -->',
         created_at: '2026-01-02T00:00:00Z',
+        user: { type: 'Bot' },
       },
     ],
     reviews: [
@@ -23,6 +24,7 @@ test('findExistingReviewTarget selects the newest bot-authored review or PR comm
         id: 21,
         body: 'newer legacy bot review\n_🤖 Automated review by the Flipt [PR review agent](https://github.com/flipt-io/agents)._',
         submitted_at: '2026-01-03T00:00:00Z',
+        user: { type: 'Bot' },
       },
     ],
   });
@@ -59,7 +61,7 @@ test('postReview updates an existing bot-authored PR comment instead of creating
       if (command.includes('/issues/123/comments')) {
         return {
           exitCode: 0,
-          stdout: JSON.stringify([[{ id: 44, body: '<!-- flipt-pr-review-agent -->', created_at: '2026-01-01T00:00:00Z' }]]),
+          stdout: JSON.stringify([[{ id: 44, body: '<!-- flipt-pr-review-agent -->', user: { type: 'Bot' }, created_at: '2026-01-01T00:00:00Z' }]]),
           stderr: '',
         };
       }
@@ -79,4 +81,16 @@ test('postReview updates an existing bot-authored PR comment instead of creating
   assert.ok(commands.some((command) => command.includes('gh api --method PATCH')));
   assert.ok(commands.every((command) => !command.startsWith('gh pr review') && !command.startsWith('gh pr comment')));
   assert.deepEqual(JSON.parse(writes[0].content), { body: 'new body' });
+});
+
+test('findExistingReviewTarget ignores a marker pasted by an outside contributor', () => {
+  const target = findExistingReviewTarget({
+    issueComments: [
+      { id: 1, body: '<!-- flipt-pr-review-agent -->', created_at: '2026-01-01T00:00:00Z', user: { type: 'Bot' } },
+      { id: 2, body: '<!-- flipt-pr-review-agent -->', created_at: '2026-01-02T00:00:00Z', user: { type: 'User' }, author_association: 'NONE' },
+    ],
+    reviews: [],
+  });
+
+  assert.deepEqual(target, { kind: 'issue-comment', id: 1 });
 });

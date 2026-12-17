@@ -93,7 +93,6 @@ runs:
         # See actions/issue-health/README.md → Models.
         # Central skills/prompts live here; consumer overrides (if any) live in
         # <their repo>/.agents. The workflow layers them per override-mode.
-        ISSUE_HEALTH_AGENT_DIR: ${{ steps.agent.outputs.dir }}
         ISSUE_HEALTH_TARGET_DIR: ${{ github.workspace }}
         ISSUE_HEALTH_LOCAL_CONFIG_DIR: ${{ inputs.local-config-dir }}
         ISSUE_HEALTH_OVERRIDE_MODE: ${{ inputs.override-mode }}

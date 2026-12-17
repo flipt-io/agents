@@ -102,7 +102,6 @@ pnpm issue-health -- --payload '{"issueNumber": 123, "repo": "owner/name"}'
 It sets the `ISSUE_HEALTH_*` environment variables consumed by
 `workflows/issue-health.ts`:
 
-- `ISSUE_HEALTH_AGENT_DIR`
 - `ISSUE_HEALTH_TARGET_DIR`
 - `ISSUE_HEALTH_LOCAL_CONFIG_DIR`
 - `ISSUE_HEALTH_OVERRIDE_MODE`
@@ -112,7 +111,8 @@ It sets the `ISSUE_HEALTH_*` environment variables consumed by
 
 GitHub IO is deterministic workflow code. The issue-health skill receives issue
 context and target-repo label names, returns structured analysis, and cannot
-post comments or apply labels on its own.
+post comments or apply labels on its own. The model has no shell, file tools, or
+GitHub token, because issue text is untrusted.
 
 ## Models
 

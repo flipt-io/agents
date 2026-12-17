@@ -49,6 +49,12 @@ refuses a tag that doesn't match `package.json`.
   pi-ai's catalog (`cloudflare-workers-ai/*`, `anthropic/*`, …) need no
   registration; anything else can be registered there.
 
+### Security
+
+- Neither agent has a shell any more. Both read untrusted text, so workflow code
+  now fetches the GitHub context and loads `.agents/` guidance. The PR reviewer
+  gets read-only tools limited to the checkout; the issue checker gets none.
+
 ### Changed
 
 - Upgrade Flue from 0.11.1 to 2.3.1. Migrate both jobs to the standalone

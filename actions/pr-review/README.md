@@ -112,8 +112,13 @@ free at the pinned ref. The action installs deps, then runs
 `pnpm review`, passing the PR coordinates plus the paths to the central
 config (`REVIEW_AGENT_DIR`), the consumer's checkout (`REVIEW_TARGET_DIR`), and
 the selected local override directory (`REVIEW_LOCAL_CONFIG_DIR`, defaulting to
-`.agents`). The `code-review` skill resolves the layered guidance, fetches the
-diff with `gh`, reviews, and posts the result.
+`.agents`). Workflow code loads the layered guidance, fetches the
+diff and discussion with `gh`, and posts the result.
+
+The model has no shell and no GitHub token. It gets the diff plus read-only tools
+limited to the checked-out repo, because a PR's contents are untrusted and may
+try to steer it. Its verdict is advisory: reviews are always posted as comments,
+never as approvals.
 
 ## Models
 
